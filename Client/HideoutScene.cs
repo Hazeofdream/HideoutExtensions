@@ -23,7 +23,10 @@ namespace HideoutExtensions
         private static GameObject style;
         private static float next;
 
-        internal static bool InRaid => Singleton<GameWorld>.Instantiated && !(Singleton<GameWorld>.Instance is HideoutGameWorld);
+        // The hideout's own world, not a raid's. Since 1.3.5 it's no HideoutGameWorld: it's known by its location.
+        internal static bool IsHideout(GameWorld world) => world != null && world.LocationId == "hideout";
+
+        internal static bool InRaid => Singleton<GameWorld>.Instantiated && !IsHideout(Singleton<GameWorld>.Instance);
 
         internal static GameObject Style
         {
@@ -125,7 +128,8 @@ namespace HideoutExtensions
             get
             {
                 if (InRaid) return false;
-                if (Singleton<GameWorld>.Instantiated && Singleton<GameWorld>.Instance is HideoutGameWorld world && world.MainPlayer != null && world.MainPlayer.gameObject.activeInHierarchy) return true;
+                var world = Singleton<GameWorld>.Instantiated ? Singleton<GameWorld>.Instance : null;
+                if (IsHideout(world) && world.MainPlayer != null && world.MainPlayer.gameObject.activeInHierarchy) return true;
                 HideoutScreenRear shown = Screen;
                 return shown != null && shown.isActiveAndEnabled;
             }
